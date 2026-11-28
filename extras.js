@@ -90,7 +90,9 @@ let RT=null;window.addEventListener('resize',()=>{clearTimeout(RT);RT=setTimeout
 
 /* ---------- Lucro previsto nos cards Orçamentos / Em andamento (tela inicial) ----------
    O valor vem da função pipeline_lucro() do banco: soma do "lucro real" que o app já calcula para cada precificação aberta
-   (com valor definido). É inserido nos cards pelo DOM depois que a tela é desenhada (e atualizado quando a resposta chega). */
+   (com valor definido). É inserido nos cards pelo DOM depois que a tela é desenhada (e atualizado quando a resposta chega).
+   IMPORTANTE: a comparação usa o texto guardado em data-h (e NÃO el.innerHTML, que o navegador reescreve, por exemplo
+   trocando o espaço do "R$ " por &nbsp;). Comparar com innerHTML fazia o observador se repetir sem parar e travar a tela. */
 let LUC=null;
 function applyLucro(){
   const pipe=document.querySelector('.kg.pipe');if(!pipe||!LUC)return;
@@ -100,7 +102,7 @@ function applyLucro(){
     if(!el){el=document.createElement('div');el.className='pl';el.style.marginTop='10px';card.appendChild(el)}
     const n=Number(sem||0);
     const html=`<div class="m">Lucro previsto</div><div class="k">${R(v)}</div>`+(n>0?`<div class="m" style="margin-top:4px">${n} sem sessão cadastrada: o lucro pode estar acima do real</div>`:'');
-    if(el.innerHTML!==html)el.innerHTML=html;
+    if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}
   });
 }
 function fetchLucro(){
