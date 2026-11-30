@@ -499,6 +499,7 @@ async function vEdit(id){
    ${f('f_cb','Cashback (só aumenta o lucro)',p.cashback)}
    <div id="dif">${difHtml(c)}</div>
    <label>Status</label><select id="f_st" ${dis}>${['orcamento','em_andamento','cancelada'].map(k=>`<option value="${k}" ${p.status===k?'selected':''}>${ST[k]}</option>`).join('')}${L?'<option selected>Concluída</option>':''}</select>
+   <label for="f_ob">Observações:</label><textarea id="f_ob" rows="2" placeholder="Opcional" autocomplete="off" style="resize:vertical" ${dis}>${esc(p.observacoes||'')}</textarea>
    <input id="f_proc" type="hidden" value="${esc(p.procedimento)}">${L?'':`<button class="b" onclick="salvar('${id}')">Salvar e recalcular</button>`}</div>
   <div class="card"><h3>Resultado</h3>
    <div id="resv">${resHtml(c)}</div>
@@ -544,7 +545,7 @@ window.salvar=run(async id=>{
   const d=Math.min(dv,o);
   await q(sb.from('precificacoes').update({status:G('f_st'),margem_desejada_pct:P(G('f_mg')),impostos_pct:N(G('f_im')),outros_custos:N(G('f_ou')),
     valor_original:o,desconto_valor:d,desconto_pct:o>0?Math.min(100,r4(d/o*100)):0,desconto_justificativa:d>0?(G('f_dj').trim()||null):null,valor_total_cobrado:r2(o-d),
-    valor_cartao:N(G('f_ca')),valor_pix:N(G('f_px')),cashback:N(G('f_cb')),cartao_forma:G('f_fm')||null,cartao_parcelas:G('f_pa')?parseInt(G('f_pa')):null}).eq('id',id));go('edit',id)});
+    valor_cartao:N(G('f_ca')),valor_pix:N(G('f_px')),cashback:N(G('f_cb')),cartao_forma:G('f_fm')||null,cartao_parcelas:G('f_pa')?parseInt(G('f_pa')):null,observacoes:G('f_ob').trim()||null}).eq('id',id));go('edit',id)});
 window.addMat=run(async id=>{const qt=N(G('m_q'));if(!PK.sel||!qt)return alert('Escolha o produto e a quantidade.');await q(sb.from('precificacao_materiais').insert({precificacao_id:id,produto_id:PK.sel,quantidade_usada:qt}));PK.sel=null;PK.q='';go('edit',id)});
 window.delMat=run(async(m,id)=>{await q(sb.from('precificacao_materiais').delete().eq('id',m));go('edit',id)});
 window.delSes=run(async(s,id)=>{if(!confirm('Remover esta sessão?'))return;await q(sb.from('sessoes').delete().eq('id',s));go('edit',id)});
