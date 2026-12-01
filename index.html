@@ -119,10 +119,11 @@ details.cat>button{margin:10px 0 12px}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
 main>.sk{animation:skl 1.3s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){main>.sk{animation:none}}
-</style><link rel="stylesheet" href="tema.css?v=20261126"><link rel="stylesheet" href="extras.css?v=20261126"></head><body><div id="app"><div class="skp" aria-hidden="true"><div class="sk sk-t"></div><div class="sk sk-c"></div><div class="sk sk-c"></div><div class="sk sk-s"></div></div></div>
+</style><link rel="stylesheet" href="tema.css?v=20261126"><link rel="stylesheet" href="extras.css?v=20261126"><link rel="stylesheet" href="aniversarios.css?v=20261201"></head><body><div id="app"><div class="skp" aria-hidden="true"><div class="sk sk-t"></div><div class="sk sk-c"></div><div class="sk sk-c"></div><div class="sk sk-s"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script src="extras.js?v=20261126b"></script>
+<script src="aniversarios.js?v=20261201"></script>
 <script>
 /* Tempo limite de rede (30 s): se a conexão travar, a chamada falha com aviso em vez de ficar esperando para sempre */
 const tmoFetch=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
@@ -214,7 +215,7 @@ async function draw(swr){
     $.innerHTML=`<div class="login"><div class="card">${brand()}<h3>Definir nova senha</h3><label>Nova senha (mínimo 8 caracteres)</label><input id="rec_n" type="password" autocomplete="new-password"><label>Confirmar nova senha</label><input id="rec_c" type="password" autocomplete="new-password"><button class="b" onclick="novaSenhaRec()">Salvar nova senha</button><div style="margin-top:8px"><a class="l" onclick="sair()">Cancelar</a></div></div></div>`;
     return}
   const V={home:vHome,nova:vNova,pac:vPac,hist:vHist,edit:vEdit,cad:vCad,prod:vProd,conta:vConta}[nav];
-  const k=[nav,arg,per,py,pm,cadQ].join('|'),cacheable=['home','pac','hist','cad'].includes(nav);
+  const k=[nav,arg,per,py,pm,cadQ,ANIV.hoje().k].join('|'),cacheable=['home','pac','hist','cad'].includes(nav);
   let shown=null;
   if(swr&&cacheable&&VC[k]!=null){shown=VC[k];paint(shown)}
   let skT=null;
@@ -258,8 +259,8 @@ async function vHome(){
   const an=arg==='a',k=an?'ano':'mes';
   /* No modo mensal a mesma view alimenta os cards e os gráficos: pedida uma vez só */
   const rp=q(sb.from(an?'vw_dashboard_anual':'vw_dashboard_mensal').select('*').order(k,{ascending:false}));
-  const[rows,abl,gfd]=await Promise.all([rp,q(sb.from('vw_pipeline').select('*')),gfLoad(an?null:rp)]);
-  const hd=`<div class="ph"><h2>Visão geral</h2><div class="m">Indicadores apenas de precificações concluídas</div></div>`;
+  const[rows,abl,gfd,nivs]=await Promise.all([rp,q(sb.from('vw_pipeline').select('*')),gfLoad(an?null:rp),ANIV.carregarHoje(sb)]);
+  const hd=`<div class="ph"><h2>Visão geral</h2><div class="m">Indicadores apenas de precificações concluídas</div></div>`+ANIV.aviso(nivs,esc);
   const tog=`<div class="seg"><button class="${an?'':'on'}" onclick="go('home','m')">Mensal</button><button class="${an?'on':''}" onclick="go('home','a')">Anual</button></div>`;
   const pl=abl[0]||{},blk=(cl,i_,t,n,l2,v,sem)=>`<div class="card open ${cl}"><div class="oh"><div class="ki">${ic(i_)}</div><span class="tag ${cl==='and'?'ok':'warn'}">${t}</span></div><div class="grid2"><div><div class="m">Abertos</div><div class="k">${Number(n||0)}</div></div><div><div class="m">${l2}</div><div class="k">${R(v)}</div></div></div>${Number(sem)>0?`<div class="m" style="margin-top:8px">${Number(sem)} sem valor definido</div>`:''}</div>`;
   const aberto=`<div class="kg pipe">${blk('orc','hourglass','Orçamentos',pl.orcamentos_qtd,'Valor proposto',pl.orcamentos_valor,pl.orcamentos_sem_valor)}${blk('and','clock','Em andamento',pl.andamento_qtd,'Receita prevista',pl.andamento_valor,pl.andamento_sem_valor)}</div>`;
@@ -348,32 +349,36 @@ window.excluir=run(async(k,ids,volta)=>{
 
 /* ---------- Pacientes ---------- */
 let PACL=[];
+/* Lista de pacientes: busca preservada; aniversariantes do dia primeiro (fuso America/Sao_Paulo) */
 function pacLista(){
-  const t=norm(PQ.trim()),l=PACL.filter(p=>!t||norm(p.nome).includes(t));
+  const t=norm(PQ.trim()),h=ANIV.hoje(),l=ANIV.priorizar(PACL.filter(p=>!t||norm(p.nome).includes(t)),h);
   VIS.p=l.map(p=>p.id);SEL.p=new Set([...SEL.p].filter(i=>VIS.p.includes(i)));
-  return(l.length?bar('p'):'')+(l.map(p=>`<div class="row">${ckx('p',p.id)}<span class="grow"><a class="l" onclick="go('pac','${p.id}')">${esc(p.nome)}</a></span><span class="m">${esc(p.telefone||'')}</span>${xbtn('p',p.id)}</div>`).join('')||`<span class="m">${t?'Nenhum paciente encontrado para esta busca.':'Nenhum paciente.'}</span>`);
+  return(l.length?bar('p')+ANIV.cab():'')+(l.map(p=>{const b=ANIV.ehHoje(p.aniversario_dia,p.aniversario_mes,h);return`<div class="prw${b?' aniv-hoje':''}">${ckx('p',p.id)}<span class="pnm"><a class="l" onclick="go('pac','${p.id}')">${esc(p.nome)}</a>${b?ANIV.tag():''}</span><span class="pph m">${esc(p.telefone||'')}</span><span class="pav">${ANIV.celula(p.aniversario_dia,p.aniversario_mes)}</span>${xbtn('p',p.id)}</div>`}).join('')||`<span class="m">${t?'Nenhum paciente encontrado para esta busca.':'Nenhum paciente.'}</span>`);
 }
 window.pQ=v=>{PQ=v;const e=document.getElementById('pac_list');if(e){e.innerHTML=pacLista();selUI('p')}};
 async function vPac(id){
   if(id&&id!=='arq'){
     const[p,l]=await Promise.all([q(sb.from('pacientes').select('*').eq('id',id).single()),q(sb.from('precificacoes').select('id,procedimento,status,valor_total_cobrado,criado_em,concluida_em').eq('paciente_id',id).order('criado_em',{ascending:false}))]);
-    return`<a class="l" onclick="go('pac')">← Pacientes</a><div class="ph" id="pn_view"><h2>${esc(p.nome)}</h2><div class="m">${esc(p.telefone||'')} · cadastrado em ${new Date(p.criado_em).toLocaleDateString('pt-BR')}</div><a class="l" onclick="pacEditNome()">Editar nome</a></div>
-    <div class="card" id="pn_edit" hidden><label>Nome do paciente</label><input id="pn_n" value="${esc(p.nome)}" data-o="${esc(p.nome)}" autocomplete="off"><button class="b" onclick="pacSalvarNome('${id}')">Salvar</button><button class="b g" onclick="pacCancelarNome()">Cancelar</button></div>
+    const bh=ANIV.ehHoje(p.aniversario_dia,p.aniversario_mes);
+    return`<a class="l" onclick="go('pac')">← Pacientes</a><div class="ph" id="pn_view"><h2>${esc(p.nome)}</h2><div class="m">${esc(p.telefone||'')} · cadastrado em ${new Date(p.criado_em).toLocaleDateString('pt-BR')} · Aniversário: ${ANIV.fmt(p.aniversario_dia,p.aniversario_mes)}</div>${bh?ANIV.tag():''}<a class="l" onclick="pacEditNome()">Editar dados</a></div>
+    <div class="card" id="pn_edit" hidden><label>Nome do paciente</label><input id="pn_n" value="${esc(p.nome)}" data-o="${esc(p.nome)}" autocomplete="off"><label>Aniversário (opcional, DD/MM, sem o ano)</label><input id="pn_a" value="${ANIV.fmtEdit(p.aniversario_dia,p.aniversario_mes)}" data-o="${ANIV.fmtEdit(p.aniversario_dia,p.aniversario_mes)}" inputmode="numeric" maxlength="5" placeholder="DD/MM" autocomplete="off" oninput="ANIV.mascara(this)"><button class="b" onclick="pacSalvarNome('${id}')">Salvar</button><button class="b g" onclick="pacCancelarNome()">Cancelar</button></div>
     <button class="b" onclick="novaPara('${id}')">Nova precificação</button><button class="b g" onclick="arq('pacientes','${id}',${!p.arquivado},'pac')">${p.arquivado?'Desarquivar':'Arquivar'}</button><button class="x" onclick="excluir('p',['${id}'],['pac',null])">Excluir definitivamente</button><div class="card"><h3>Precificações</h3>${rowsP(l)||'<span class="m">Nenhuma ainda.</span>'}</div>`;
   }
-  PACL=await q(sb.from('pacientes').select('id,nome,telefone').eq('arquivado',id==='arq').order('nome'));
-  return`<div class="ph"><h2>Pacientes</h2></div><div class="card"><input id="p_n" placeholder="Nome"><input id="p_t" placeholder="Telefone (opcional)" inputmode="tel"><button class="b" onclick="addPac()">Cadastrar</button></div>
+  PACL=await q(sb.from('pacientes').select('id,nome,telefone,aniversario_dia,aniversario_mes').eq('arquivado',id==='arq').order('nome'));
+  return`<div class="ph"><h2>Pacientes</h2></div><div class="card"><input id="p_n" placeholder="Nome"><input id="p_t" placeholder="Telefone (opcional)" inputmode="tel"><input id="p_a" placeholder="Aniversário (opcional): DD/MM" inputmode="numeric" maxlength="5" autocomplete="off" oninput="ANIV.mascara(this)"><button class="b" onclick="addPac()">Cadastrar</button></div>
   <input id="p_q" type="search" placeholder="Buscar paciente..." value="${esc(PQ)}" oninput="pQ(this.value)" autocomplete="off" aria-label="Buscar paciente">
   <div class="card" id="pac_list">${pacLista()}</div><a class="l" onclick="go('pac',${id==='arq'?'null':"'arq'"})">${id==='arq'?'← Pacientes ativos':'Ver arquivados'}</a>`;
 }
 window.pacEditNome=()=>{document.getElementById('pn_view').hidden=true;document.getElementById('pn_edit').hidden=false;const i=document.getElementById('pn_n');i.focus();i.select()};
-window.pacCancelarNome=()=>{const i=document.getElementById('pn_n');i.value=i.dataset.o||'';document.getElementById('pn_edit').hidden=true;document.getElementById('pn_view').hidden=false;DIRTY=false};
+window.pacCancelarNome=()=>{const i=document.getElementById('pn_n');i.value=i.dataset.o||'';const a=document.getElementById('pn_a');if(a)a.value=a.dataset.o||'';document.getElementById('pn_edit').hidden=true;document.getElementById('pn_view').hidden=false;DIRTY=false};
 window.pacSalvarNome=run(async id=>{
   const n=G('pn_n').trim().replace(/\s+/g,' ');
   if(!n)return alert('O nome do paciente não pode ficar vazio.');
-  if(n===(document.getElementById('pn_n').dataset.o||''))return pacCancelarNome();
-  await q(sb.from('pacientes').update({nome:n}).eq('id',id));go('pac',id)});
-window.addPac=run(async()=>{if(!G('p_n').trim())return;await q(sb.from('pacientes').insert({nome:G('p_n').trim(),telefone:G('p_t').trim()||null}));go('pac')});
+  const a=ANIV.validar(G('pn_a'));if(!a.ok)return alert(a.erro);
+  const ni=document.getElementById('pn_n'),ai=document.getElementById('pn_a');
+  if(n===(ni.dataset.o||'')&&ANIV.fmtEdit(a.dia,a.mes)===(ai?ai.dataset.o||'':''))return pacCancelarNome();
+  await q(sb.from('pacientes').update({nome:n,aniversario_dia:a.dia,aniversario_mes:a.mes}).eq('id',id));go('pac',id)});
+window.addPac=run(async()=>{const nm=G('p_n').trim();if(!nm)return;const a=ANIV.validar(G('p_a'));if(!a.ok)return alert(a.erro);await q(sb.from('pacientes').insert({nome:nm,telefone:G('p_t').trim()||null,aniversario_dia:a.dia,aniversario_mes:a.mes}));go('pac')});
 const dt=x=>new Date(x).toLocaleDateString('pt-BR');
 const rowsP=(l,k)=>l.map(x=>`<div class="row">${k?ckx(k,x.id):''}<span class="grow"><a class="l" onclick="go('edit','${x.id}')">${esc(x.pacientes?.nome?x.pacientes.nome+' · ':'')}${esc(x.procedimento)}</a><br><span class="m">Criada em ${dt(x.criado_em)}${x.status==='concluida'&&x.concluida_em?' · concluída em '+dt(x.concluida_em):''}</span></span><span class="r"><span class="tag ${x.status==='concluida'?'ok':x.status==='cancelada'?'':'warn'}">${ST[x.status]}</span> ${x.valor_total_cobrado>0?R(x.valor_total_cobrado):''}</span>${k?xbtn(k,x.id):''}</div>`).join('');
 
@@ -654,7 +659,7 @@ async function vConta(){
 }
 
 /* ---------- Enter: mesma ação do botão principal do formulário (sem enviar duas vezes) ---------- */
-const ENT={em:()=>login(),pw:()=>login(),fg_em:()=>esqueci(),n_p:()=>criar(),n_n:()=>criar(),n_pr:()=>criar(),p_n:()=>addPac(),p_t:()=>addPac(),pn_n:()=>pacSalvarNome(arg),
+const ENT={em:()=>login(),pw:()=>login(),fg_em:()=>esqueci(),n_p:()=>criar(),n_n:()=>criar(),n_pr:()=>criar(),p_n:()=>addPac(),p_t:()=>addPac(),p_a:()=>addPac(),pn_n:()=>pacSalvarNome(arg),pn_a:()=>pacSalvarNome(arg),
   m_q:()=>addMat(PK.pid),s_data:()=>addSes(arg),s_rq:()=>addSes(arg),cp_a:()=>trocaSenha(),cp_n:()=>trocaSenha(),cp_c:()=>trocaSenha(),rec_n:()=>novaSenhaRec(),rec_c:()=>novaSenhaRec(),
   c_n:()=>salvaProd(arg),c_u:()=>salvaProd(arg),c_p:()=>salvaProd(arg),c_r:()=>salvaProd(arg)};
 document.addEventListener('keydown',e=>{
@@ -704,7 +709,8 @@ async function checkAway(){
   try{await sb.auth.signOut({scope:'local'})}catch(e){}
   SESS=null;VC={};LM='login';nav='home';arg=null;return true;
 }
-const tick=async()=>{if(await checkAway())draw();else touch()};
+/* A cada ciclo também confere se o dia virou (America/Sao_Paulo): se sim, limpa o cache e atualiza Início/Pacientes (sem apagar o que está sendo digitado) */
+const tick=async()=>{if(await checkAway())draw();else{touch();if(ANIV.virouDia()){VC={};if(!DIRTY&&(nav==='home'||(nav==='pac'&&!arg)))draw()}}};
 setInterval(tick,20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)touch();else tick()});
 window.addEventListener('pageshow',tick);
