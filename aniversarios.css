@@ -1,0 +1,20 @@
+/* Aniversariantes: usa só as cores do tema Âmbar (--a, --a2, --a3, --b, --c, --m), claro e escuro */
+.aniv-aviso{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;padding:9px 12px;border-radius:14px;background:var(--a2);color:var(--t);border:1px solid var(--b);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;min-width:0}
+.aniv-tag{display:block;width:fit-content;max-width:100%;margin-top:3px;font-size:12px;font-weight:600;line-height:1.5;color:var(--a);background:var(--c);border:1px solid var(--a3);border-radius:99px;padding:1px 9px}
+.prw{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"ck nm av xx" ". ph av xx";column-gap:8px;row-gap:2px;align-items:center;margin:0 -8px;padding:10px 8px;border-bottom:1px solid var(--b);border-radius:12px}
+.prw:last-child{border-bottom:0}
+.prw>.ck{grid-area:ck}
+.prw>.pnm{grid-area:nm;min-width:0;overflow-wrap:anywhere}
+.prw>.pph{grid-area:ph;min-width:0;overflow-wrap:anywhere;font-size:13px}
+.prw>.pav{grid-area:av;min-width:58px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prw>.xx,.prw>span[aria-hidden]:last-child{grid-area:xx}
+.pav .avl{display:block;font-size:10.5px;line-height:1.2;color:var(--m);text-transform:uppercase;letter-spacing:.4px}
+.prw.hd{display:none}
+.prw.aniv-hoje{background:var(--a2);box-shadow:inset 3px 0 0 var(--a3)}
+.prw.aniv-hoje .pav{color:var(--a);font-weight:600}
+@media(min-width:640px){
+ .prw{grid-template-columns:auto minmax(0,1fr) minmax(110px,180px) 96px auto;grid-template-areas:"ck nm ph av xx";align-items:center}
+ .prw.hd{display:grid;padding-top:2px;padding-bottom:6px;font-size:12px;font-weight:600;color:var(--m)}
+ .pav .avl{display:none}
+ .prw>.pav{text-align:left}
+}
