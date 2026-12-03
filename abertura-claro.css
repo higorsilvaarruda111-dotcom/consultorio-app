@@ -1,0 +1,31 @@
+/* Versão clara da abertura e do login (segue o interruptor da aba Conta; sem escolha, segue o sistema). Só aparência. */
+:root[data-theme="light"] #abertura{background:radial-gradient(120% 80% at 50% 40%,#fffaf0 0%,#f6f1ea 62%);color:#2b1d10}
+:root[data-theme="light"] #abertura .ab-title{color:#2b1d10}
+:root[data-theme="light"] #abertura .ab-txt{color:#9a6f1f}
+:root[data-theme="light"] #abertura .ab-blob{mix-blend-mode:multiply;background:linear-gradient(135deg,rgba(217,178,94,.35),rgba(185,141,62,.08));border-color:rgba(185,141,62,.3)}
+:root[data-theme="light"] #abertura .ab-dots i{background:#c79a45}
+:root[data-theme="light"] #app .login{background:radial-gradient(120% 80% at 50% 40%,#fffaf0 0%,#f6f1ea 62%);color:#2b1d10}
+:root[data-theme="light"] #app .login::before{border-color:rgba(185,141,62,.5);background:radial-gradient(circle at 30% 70%,rgba(217,178,94,.32),transparent 65%)}
+:root[data-theme="light"] #app .login::after{border-top-color:rgba(185,141,62,.5);background:linear-gradient(180deg,rgba(217,178,94,.18),transparent 70%)}
+:root[data-theme="light"] #app .login .card{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,250,240,.6));border-color:rgba(185,141,62,.35);box-shadow:0 24px 60px rgba(90,62,20,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+:root[data-theme="light"] #app .login .ht,:root[data-theme="light"] #app .login h3,:root[data-theme="light"] #app .login label{color:#2b1d10}
+:root[data-theme="light"] #app .login .m{color:#7a6a52}
+:root[data-theme="light"] #app .login input{background-color:rgba(255,255,255,.9);border-color:rgba(185,141,62,.35);color:#2b1d10}
+:root[data-theme="light"] #app .login input:focus{border-color:#b98d3e;box-shadow:0 0 0 3px rgba(185,141,62,.18)}
+:root[data-theme="light"] #app .login a.l{color:#9a6f1f}
+@media(prefers-color-scheme:light){
+:root:not([data-theme]) #abertura{background:radial-gradient(120% 80% at 50% 40%,#fffaf0 0%,#f6f1ea 62%);color:#2b1d10}
+:root:not([data-theme]) #abertura .ab-title{color:#2b1d10}
+:root:not([data-theme]) #abertura .ab-txt{color:#9a6f1f}
+:root:not([data-theme]) #abertura .ab-blob{mix-blend-mode:multiply;background:linear-gradient(135deg,rgba(217,178,94,.35),rgba(185,141,62,.08));border-color:rgba(185,141,62,.3)}
+:root:not([data-theme]) #abertura .ab-dots i{background:#c79a45}
+:root:not([data-theme]) #app .login{background:radial-gradient(120% 80% at 50% 40%,#fffaf0 0%,#f6f1ea 62%);color:#2b1d10}
+:root:not([data-theme]) #app .login::before{border-color:rgba(185,141,62,.5);background:radial-gradient(circle at 30% 70%,rgba(217,178,94,.32),transparent 65%)}
+:root:not([data-theme]) #app .login::after{border-top-color:rgba(185,141,62,.5);background:linear-gradient(180deg,rgba(217,178,94,.18),transparent 70%)}
+:root:not([data-theme]) #app .login .card{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,250,240,.6));border-color:rgba(185,141,62,.35);box-shadow:0 24px 60px rgba(90,62,20,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+:root:not([data-theme]) #app .login .ht,:root:not([data-theme]) #app .login h3,:root:not([data-theme]) #app .login label{color:#2b1d10}
+:root:not([data-theme]) #app .login .m{color:#7a6a52}
+:root:not([data-theme]) #app .login input{background-color:rgba(255,255,255,.9);border-color:rgba(185,141,62,.35);color:#2b1d10}
+:root:not([data-theme]) #app .login input:focus{border-color:#b98d3e;box-shadow:0 0 0 3px rgba(185,141,62,.18)}
+:root:not([data-theme]) #app .login a.l{color:#9a6f1f}
+}
