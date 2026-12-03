@@ -235,4 +235,40 @@ window.dupAbrir=run(async()=>{
   const{data,error}=await sb.rpc('duplicar_precificacao',{p_origem:id,p_paciente:r.p||null,p_novo_nome:r.n||null});
   if(error)return alert(error.message||'Não foi possível duplicar.');
   SEL.h.clear();go('edit',data)});
+
+/* ---------- Concluir precificação escolhendo a data de conclusão ----------
+   Substitui o fin() do script principal depois que o app carrega. Abre uma caixa com a data (padrão: hoje; não aceita
+   data futura) e chama concluir_precificacao(p_id, p_data) no banco. A data define em qual mês/ano a precificação conta
+   no Início e nos gráficos (o banco grava a mesma data na precificação e no snapshot que alimenta as views).
+   Data de hoje = momento atual; data passada = meio-dia (Brasília) daquele dia. */
+window.addEventListener('load',()=>{
+  if(typeof window.fin!=='function')return;
+  window.fin=run(async id=>{
+    const h=hoje();
+    const v=await new Promise(res=>{
+      const o=document.createElement('div');o.className='ov';
+      o.innerHTML=`<div class="md" role="dialog" aria-modal="true"><h3>Concluir precificação</h3><div class="mb">A precificação fica bloqueada e entra no Início. Só reabre com motivo.</div><label for="cx_d">Data de conclusão</label><input id="cx_d" type="date" value="${h}" max="${h}"><div class="m" id="cx_h" style="min-height:20px"></div><div class="ma"><button class="b g" id="cx_c">Cancelar</button><button class="b" id="cx_o">Concluir</button></div></div>`;
+      document.body.appendChild(o);
+      const d=o.querySelector('#cx_d'),hint=o.querySelector('#cx_h');
+      const upd=()=>{const x=d.value;hint.textContent=(x&&x>='2020-01-01'&&x<=h)?'Conta em '+MES[+x.slice(5,7)-1]+' de '+x.slice(0,4)+' no Início e nos gráficos.':''};
+      const fim=x=>{o.remove();document.removeEventListener('keydown',onKey);res(x)};
+      const ok=()=>{
+        const x=d.value;
+        if(!x)return alert('Escolha a data de conclusão.');
+        if(x>h)return alert('A data de conclusão não pode ser no futuro.');
+        if(x<'2020-01-01')return alert('Data de conclusão inválida.');
+        fim(x);
+      };
+      const onKey=e=>{if(e.key==='Escape')fim(null)};
+      document.addEventListener('keydown',onKey);
+      d.addEventListener('input',upd);d.addEventListener('change',upd);upd();
+      o.querySelector('#cx_c').onclick=()=>fim(null);
+      o.querySelector('#cx_o').onclick=ok;
+      o.addEventListener('click',e=>{if(e.target===o)fim(null)});
+      d.focus();
+    });
+    if(!v)return;
+    await q(sb.rpc('concluir_precificacao',{p_id:id,p_data:v}));
+    go('edit',id)});
+});
 })();
