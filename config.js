@@ -5,6 +5,8 @@ document.write('<link rel="stylesheet" href="tema.css?v=2">');
 (function(){var m=document.querySelector('meta[name="theme-color"]');if(!m||!window.matchMedia)return;var d=matchMedia('(prefers-color-scheme: dark)'),s=function(){m.setAttribute('content',d.matches?'#16120f':'#f6f1ea')};s();if(d.addEventListener)d.addEventListener('change',s)})();
 /* Notificações push de aniversariantes (arquivo push.js). Para desativar o recurso no app, apague a linha abaixo. */
 document.write('<script src="push.js?v=20261202"><\/script>');
+/* Diálogos em modal (sem janelas nativas confirm/prompt/alert, que a automação não consegue clicar). Para reverter, apague a linha abaixo. */
+document.write('<script src="dialogos.js?v=20261211"><\/script>');
 /* Tela de abertura animada + login dourado (só aparência). Para voltar ao visual anterior, apague as três linhas abaixo. */
 document.write('<link rel="stylesheet" href="abertura.css?v=20261203">');
 document.write('<link rel="stylesheet" href="abertura-claro.css?v=20261203">');
