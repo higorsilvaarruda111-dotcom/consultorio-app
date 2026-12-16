@@ -39,14 +39,18 @@ function banner(l,esc){
 /* Sinalizador compacto de aniversário (só quando há alerta de renovação no mesmo paciente) */
 const TAGC='<span class="aniv-tag aniv-mini" title="Aniversário hoje!" aria-label="Aniversário hoje!">🎂🎈</span>';
 const tagAniv=(bday,l)=>!bday?'':(l&&l.length?TAGC:g.ANIV.tag());
+/* Mesmo sinalizador na lista de pacientes: a classe aniv-pre (ver renovacoes.css) o coloca à frente do nome */
+const TAGP='<span class="aniv-tag aniv-mini aniv-pre" title="Aniversário hoje!" aria-label="Aniversário hoje!">🎂🎈</span>';
 
 /* Um sinalizador por procedimento (alertas independentes) */
 const chip=(r,esc)=>'<span class="ren-tag" title="'+esc(texto(r))+'" aria-label="'+esc(texto(r))+'">🔄 Renovar '+esc(r.procedimento)+'</span>';
 
-/* Lista de pacientes: sem alerta de renovação a saída é idêntica à anterior (só o sinalizador de aniversário) */
+/* Lista de pacientes (HTML que vai logo depois do nome):
+   - sem renovação: igual ao de antes (só o selo de aniversário, abaixo do nome);
+   - com renovação: renovações abaixo do nome e, se for aniversário também, 🎂🎈 compacto à frente do nome. */
 function flags(bday,l,esc){
   if(!l||!l.length)return bday?g.ANIV.tag():'';
-  return'<span class="ren-flags">'+(bday?TAGC:'')+l.map(r=>chip(r,esc)).join('')+'</span>';
+  return(bday?TAGP:'')+'<span class="ren-flags">'+l.map(r=>chip(r,esc)).join('')+'</span>';
 }
 
 /* Perfil do paciente: aviso na área de precificações + etiqueta na precificação que originou o alerta */
