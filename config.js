@@ -7,6 +7,8 @@ document.write('<link rel="stylesheet" href="tema.css?v=2">');
 document.write('<script src="push.js?v=20261202"><\/script>');
 /* Diálogos em modal (sem janelas nativas confirm/prompt/alert, que a automação não consegue clicar). Para reverter, apague a linha abaixo. */
 document.write('<script src="dialogos.js?v=20261211"><\/script>');
+/* Prazo de renovação por paciente (escolhido ao concluir a precificação e editável depois). Para reverter, apague a linha abaixo. */
+document.write('<script src="renovacao-prazo.js?v=20261216"><\/script>');
 /* Tela de abertura animada + login dourado (só aparência). Para voltar ao visual anterior, apague as três linhas abaixo. */
 document.write('<link rel="stylesheet" href="abertura.css?v=20261203">');
 document.write('<link rel="stylesheet" href="abertura-claro.css?v=20261203">');
