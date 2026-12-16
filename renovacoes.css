@@ -10,3 +10,7 @@
 .ren-flags .aniv-tag{margin-top:0;flex:0 0 auto}
 .aniv-tag.aniv-mini{padding:1px 7px;letter-spacing:1px}
 .ren-flag{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:9px 12px;border-radius:14px;background:var(--a2);color:var(--t);border:1px solid var(--a3);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;min-width:0}
+/* Lista de pacientes: com aniversário + renovação, 🎂🎈 vai à frente do nome e a renovação fica abaixo do nome */
+.pnm:has(>.aniv-pre){display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.pnm>.aniv-pre{order:-1;display:inline-block;flex:0 0 auto;width:auto;margin:0}
+.pnm:has(>.aniv-pre)>.ren-flags{order:2;flex-basis:100%}
