@@ -1,10 +1,13 @@
-/* Renovações de procedimentos: lê a view vw_renovacoes (prazo em procedimentos.renovacao_meses) e monta os avisos.
+/* Renovações de procedimentos: lê a view vw_renovacoes (prazo escolhido em cada precificação concluída, tabela renovacao_prazos) e monta os avisos.
    A regra de quando o alerta liga e desliga fica no banco; aqui só há apresentação. Sem dados pessoais neste arquivo. */
 (function(g){
 'use strict';
 const mes=n=>n===1?'mês':'meses';
 const meses=r=>Number(r.meses_decorridos)||0;
-const COLS='paciente_id,paciente_nome,procedimento_id,procedimento,renovacao_meses,precificacao_id,concluida_em,vence_em,meses_decorridos';
+const dias=r=>Number(r.dias_decorridos)||0;
+/* "4 meses"; quando o prazo é uma data específica com menos de 1 mês desde a conclusão, "12 dias" */
+const tempo=r=>{const m=meses(r);if(m>=1||!dias(r))return m+' '+mes(m);const d=dias(r);return d+' '+(d===1?'dia':'dias')};
+const COLS='paciente_id,paciente_nome,procedimento_id,procedimento,renovacao_meses,precificacao_id,concluida_em,vence_em,meses_decorridos,dias_decorridos';
 
 /* Mais antigos primeiro (vencidos há mais tempo), depois nome do paciente e procedimento */
 const ordenar=l=>l.slice().sort((a,b)=>String(a.vence_em).localeCompare(String(b.vence_em))||String(a.paciente_nome).localeCompare(String(b.paciente_nome),'pt-BR')||String(a.procedimento).localeCompare(String(b.procedimento),'pt-BR'));
@@ -21,8 +24,8 @@ async function carregar(sb,pid){
 }
 
 const doPac=(l,id)=>(l||[]).filter(r=>r.paciente_id===id);
-const texto=r=>r.procedimento+' realizado há '+meses(r)+' '+mes(meses(r))+'. Já pode renovar.';
-const msgHtml=(r,esc)=>'<b>'+esc(r.procedimento)+'</b> realizado há '+meses(r)+' '+mes(meses(r))+'. Já pode renovar.';
+const texto=r=>r.procedimento+' realizado há '+tempo(r)+'. Já pode renovar.';
+const msgHtml=(r,esc)=>'<b>'+esc(r.procedimento)+'</b> realizado há '+tempo(r)+'. Já pode renovar.';
 
 /* Banner da tela inicial */
 function banner(l,esc){
